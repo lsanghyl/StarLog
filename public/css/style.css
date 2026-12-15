@@ -57,3 +57,99 @@ body {
 #status {
     pointer-events: none;
 }
+
+#constellationLabels {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 2;
+}
+
+.constellation-label {
+    position: absolute;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    user-select: none;
+    text-shadow: 0 0 8px #000;
+}
+
+.label-ko {
+    color: #b8c9e3;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: 2px;
+}
+
+.label-en {
+    color: #7189ad;
+    font-size: 10px;
+    font-weight: 300;
+    letter-spacing: 1.5px;
+}
+
+#constellationControls {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+
+    width: 210px;
+    padding: 16px;
+
+    background: rgba(12, 18, 28, 0.8);
+    border: 1px solid rgba(130, 160, 200, 0.2);
+    border-radius: 8px;
+
+    backdrop-filter: blur(12px);
+}
+
+.control-title {
+    color: #8395b0;
+    font-size: 10px;
+    letter-spacing: 2px;
+}
+
+#constellationSelect {
+    width: 100%;
+    padding: 10px;
+
+    background: #111925;
+    color: #d5dfed;
+
+    border: 1px solid #344359;
+    border-radius: 4px;
+
+    font-size: 12px;
+    cursor: pointer;
+    outline: none;
+}
+
+#constellationSelect:hover {
+    border-color: #7896bf;
+}
+
+#constellationSelect option {
+    background: #111925;
+    color: #d5dfed;
+}
+
+.constellation-label.selected .label-ko {
+    color: #ffffff;
+    font-size: 17px;
+    font-weight: 500;
+    text-shadow: 0 0 12px #7aaaff;
+}
+
+.constellation-label.selected .label-en {
+    color: #b1d0ff;
+    font-size: 12px;
+}

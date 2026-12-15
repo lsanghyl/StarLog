@@ -8,8 +8,12 @@ export class Camera {
         this.lastX = 0;
         this.lastY = 0;
 
+        this.transition = null;
+
         canvas.addEventListener("pointerdown", (e) => {
             if (e.button !== 0) return;
+
+            this.transition = null;
 
             this.dragging = true;
             this.lastX = e.clientX;
@@ -51,9 +55,83 @@ export class Camera {
         canvas.addEventListener("wheel", (e) => {
             e.preventDefault();
 
+            this.transition = null;
+
             this.fov *= Math.exp(e.deltaY * 0.001);
             this.fov = Math.max(10, Math.min(100, this.fov));
         }, { passive: false });
+    }
+
+    focusOn(position, targetFov = 45, duration = 1200) {
+        const [x, y, z] = position;
+        const length = Math.hypot(x, y, z);
+
+        if (length === 0) return;
+
+        const targetYaw = Math.atan2(-x, -z);
+
+        const limit = Math.PI / 2 - 0.01;
+
+        const targetPitch = Math.max(
+            -limit,
+            Math.min(
+                limit,
+                Math.asin(
+                    Math.max(-1, Math.min(1, -y / length))
+                )
+            )
+        );
+
+        const yawDifference = Math.atan2(
+            Math.sin(targetYaw - this.yaw),
+            Math.cos(targetYaw - this.yaw)
+        );
+
+        this.transition = {
+            startTime: performance.now(),
+            duration,
+
+            startYaw: this.yaw,
+            startPitch: this.pitch,
+            startFov: this.fov,
+
+            targetYaw: this.yaw + yawDifference,
+            targetPitch,
+            targetFov: Math.max(10, Math.min(100, targetFov))
+        };
+    }
+
+    update(now = performance.now()) {
+        if (!this.transition) return;
+
+        const tr = this.transition;
+
+        const t = Math.max(
+            0,
+            Math.min(
+                1,
+                (now - tr.startTime) / tr.duration
+            )
+        );
+
+        // Smoothstep interpolation
+        const eased = t * t * (3 - 2 * t);
+
+        this.yaw =
+            tr.startYaw +
+            (tr.targetYaw - tr.startYaw) * eased;
+
+        this.pitch =
+            tr.startPitch +
+            (tr.targetPitch - tr.startPitch) * eased;
+
+        this.fov =
+            tr.startFov +
+            (tr.targetFov - tr.startFov) * eased;
+
+        if (t >= 1) {
+            this.transition = null;
+        }
     }
 
     getViewMatrix() {

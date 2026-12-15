@@ -3,6 +3,10 @@ import {
     colorIndexToRGB
 } from "./astronomy.js";
 
+import {
+    buildConstellationVertices
+} from "./constellation.js";
+
 export class Renderer {
     constructor(canvas) {
         this.canvas = canvas;
@@ -18,6 +22,7 @@ export class Renderer {
         gl.enable(gl.BLEND);
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
+        this.showConstellations = true;
         this.resize();
 
         window.addEventListener("resize", () => {
@@ -157,9 +162,136 @@ export class Renderer {
         };
     }
 
-    render(camera) {
+    
+async initConstellations(stars, constellations) {
+    const gl = this.gl;
+
+    const responses = await Promise.all([
+        fetch("./shaders/line.vert"),
+        fetch("./shaders/line.frag")
+    ]);
+
+    if (responses.some(response => !response.ok)) {
+        throw new Error("Failed to load line shaders.");
+    }
+
+    const [vertexSource, fragmentSource] =
+        await Promise.all(
+            responses.map(response => response.text())
+        );
+
+    this.lineProgram = this.createProgram(
+        vertexSource,
+        fragmentSource
+    );
+
+    const vertices = buildConstellationVertices(
+        stars,
+        constellations
+    );
+
+    this.lineVertexCount = vertices.length / 3;
+
+    this.lineBuffer = gl.createBuffer();
+
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.lineBuffer);
+
+    gl.bufferData(
+        gl.ARRAY_BUFFER,
+        vertices,
+        gl.STATIC_DRAW
+    );
+
+    this.lineLocations = {
+        position: gl.getAttribLocation(
+            this.lineProgram, "aPosition"
+        ),
+        view: gl.getUniformLocation(
+            this.lineProgram, "uView"
+        ),
+        projection: gl.getUniformLocation(
+            this.lineProgram, "uProjection"
+        ),
+        color: gl.getUniformLocation(
+            this.lineProgram, "uColor"
+        )
+    };
+
+    console.log(
+        "Constellation segments:",
+        this.lineVertexCount / 2
+    );
+}
+
+    renderConstellations(camera) {
+        if (!this.showConstellations || !this.lineProgram) {
+          return;
+        }
+
         const gl = this.gl;
 
+        gl.useProgram(this.lineProgram);
+
+        gl.bindBuffer(
+            gl.ARRAY_BUFFER,
+        this.lineBuffer
+        );
+
+        gl.enableVertexAttribArray(
+            this.lineLocations.position
+        );
+
+        gl.vertexAttribPointer(
+            this.lineLocations.position,
+            3, gl.FLOAT, false, 0, 0
+        );
+
+        const aspect =
+            this.canvas.width / this.canvas.height;
+
+        gl.uniformMatrix4fv(
+            this.lineLocations.view,
+            false,
+            camera.getViewMatrix()
+        );
+
+        gl.uniformMatrix4fv(
+            this.lineLocations.projection,
+            false,
+            camera.getProjectionMatrix(aspect)
+        );
+
+        gl.uniform4f(
+            this.lineLocations.color,
+            0.35, 0.55, 0.85, 0.55
+        );
+
+        gl.blendFunc(
+            gl.SRC_ALPHA,
+            gl.ONE_MINUS_SRC_ALPHA
+        );
+
+        gl.depthMask(false);
+
+        gl.drawArrays(
+            gl.LINES,
+            0,
+            this.lineVertexCount
+        );
+
+        gl.disableVertexAttribArray(
+            this.lineLocations.position
+        );
+
+        gl.depthMask(true);
+
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+    }
+
+        render(camera) {
+        const gl = this.gl;
+
+        gl.depthMask(true);
         gl.clearColor(0.005, 0.008, 0.018, 1.0);
 
         gl.clear(
@@ -169,9 +301,11 @@ export class Renderer {
 
         if (!this.program) return;
 
-        gl.useProgram(this.program);
+        this.renderConstellations(camera);
 
+        gl.useProgram(this.program);
         gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
 
         const stride = 7 * Float32Array.BYTES_PER_ELEMENT;
 
@@ -225,5 +359,9 @@ export class Renderer {
         );
 
         gl.depthMask(true);
+
+        gl.disableVertexAttribArray(this.locations.position);
+        gl.disableVertexAttribArray(this.locations.color);
+        gl.disableVertexAttribArray(this.locations.magnitude);
     }
 }
