@@ -2,6 +2,8 @@ import { Renderer } from "./renderer.js";
 import { Camera } from "./camera.js";
 import { ConstellationLabels } from "./labels.js";
 import { ConstellationControls } from "./controls.js";
+import { OrbitCamera } from "./orbitCamera.js";
+import { SolarSystem } from "./solarSystem.js";
 
 const canvas = document.getElementById("glCanvas");
 const status = document.getElementById("status");
@@ -26,6 +28,7 @@ async function main() {
 
         const renderer = new Renderer(canvas);
         const camera = new Camera(canvas);
+        const orbitCamera = new OrbitCamera(canvas);
 
         await renderer.init(stars);
 
@@ -46,38 +49,147 @@ async function main() {
             constellations
         );
 
+        const solarSystem = new SolarSystem(renderer);
+
+        await solarSystem.init();
+
+        let mode = "sky";
+        let previousTime = performance.now();
+
+        const modePanel = document.createElement("div");
+        modePanel.id = "modePanel";
+
+        modePanel.innerHTML = `
+            <button id="skyModeButton" class="active">
+                Sky View
+            </button>
+            <button id="earthModeButton">
+                Earth & Moon
+            </button>
+        `;
+
+        document.body.appendChild(modePanel);
+
+        const skyButton =
+            document.getElementById("skyModeButton");
+
+        const earthButton =
+            document.getElementById("earthModeButton");
+
+        function setMode(nextMode) {
+            mode = nextMode;
+
+            const isSky = mode === "sky";
+
+            camera.enabled = isSky;
+            orbitCamera.enabled = !isSky;
+
+            camera.dragging = false;
+            orbitCamera.dragging = false;
+            camera.transition = null;
+
+            labels.container.style.display =
+                isSky ? "" : "none";
+
+            controls.panel.style.display =
+                isSky ? "" : "none";
+
+            skyButton.classList.toggle(
+                "active", isSky
+            );
+
+            earthButton.classList.toggle(
+                "active", !isSky
+            );
+        }
+
+        skyButton.addEventListener("click", () => {
+            setMode("sky");
+        });
+
+        earthButton.addEventListener("click", () => {
+            setMode("earth");
+        });
+
         window.addEventListener("keydown", (e) => {
             if (e.repeat) return;
-
             if (e.target.tagName === "SELECT") return;
 
-            if (e.code === "KeyC") {
-                renderer.showConstellations =
-                    !renderer.showConstellations;
+            if (e.code === "Digit1") {
+                setMode("sky");
             }
 
-            if (e.code === "KeyL") {
-                labels.visible = !labels.visible;
+            if (e.code === "Digit2") {
+                setMode("earth");
+            }
+
+            if (mode === "sky") {
+                if (e.code === "KeyC") {
+                    renderer.showConstellations =
+                        !renderer.showConstellations;
+                }
+
+                if (e.code === "KeyL") {
+                    labels.visible = !labels.visible;
+                }
+            }
+
+            if (mode === "earth") {
+                if (e.code === "Space") {
+                    e.preventDefault();
+
+                    solarSystem.paused =
+                        !solarSystem.paused;
+                }
+
+                if (e.code === "KeyO") {
+                    solarSystem.showGuides =
+                        !solarSystem.showGuides;
+                }
             }
         });
 
-        function animate() {
-            camera.update();
+        function animate(now) {
+            const deltaTime = Math.max(
+                0,
+                Math.min(
+                    (now - previousTime) / 1000,
+                    0.05
+                )
+            );
 
-            renderer.render(camera);
-            labels.update(camera);
+            previousTime = now;
 
-            status.textContent =
-                `${stars.length.toLocaleString()} Stars | ` +
-                `${constellations.length} Constellations | ` +
-                `FOV: ${camera.fov.toFixed(1)}° | ` +
-                `[C] Lines: ${renderer.showConstellations ? "ON" : "OFF"} | ` +
-                `[L] Labels: ${labels.visible ? "ON" : "OFF"}`;
+            if (mode === "sky") {
+                camera.update();
+
+                renderer.render(camera);
+                labels.update(camera);
+
+                status.textContent =
+                    `Earth & Moon | ` +
+                    `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
+                    `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
+                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
+                    `[1] Sky View`;
+
+            } else {
+                solarSystem.update(deltaTime);
+                solarSystem.render(orbitCamera);
+
+                status.textContent =
+                    `Earth & Moon | ` +
+                    `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
+                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
+                    `[1] Sky View`;
+            }
 
             requestAnimationFrame(animate);
         }
 
-        animate();
+        setMode("sky");
+
+        requestAnimationFrame(animate);
 
     } catch (error) {
         status.textContent = error.message;

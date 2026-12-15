@@ -3,6 +3,7 @@ export class Camera {
         this.yaw = 0;
         this.pitch = 0;
         this.fov = 60;
+        this.enabled = true;
 
         this.dragging = false;
         this.lastX = 0;
@@ -11,7 +12,7 @@ export class Camera {
         this.transition = null;
 
         canvas.addEventListener("pointerdown", (e) => {
-            if (e.button !== 0) return;
+            if (!this.enabled || e.button !== 0) return;
 
             this.transition = null;
 
@@ -31,7 +32,7 @@ export class Camera {
         });
 
         canvas.addEventListener("pointermove", (e) => {
-            if (!this.dragging) return;
+            if (!this.enabled || !this.dragging) return;
 
             const dx = e.clientX - this.lastX;
             const dy = e.clientY - this.lastY;
@@ -53,6 +54,7 @@ export class Camera {
         });
 
         canvas.addEventListener("wheel", (e) => {
+            if (!this.enabled) return;
             e.preventDefault();
 
             this.transition = null;
