@@ -7,6 +7,9 @@ import {
     requireAdmin
 } from "./middleware/auth.js";
 
+import plansRouter from "./routes/plans.js";
+import recordsRouter from "./routes/records.js";
+
 export function createApp(db) {
     const app = express();
 
@@ -33,6 +36,10 @@ export function createApp(db) {
 
     // 회원가입 및 로그인
     app.use("/api/auth", authRouter);
+
+    // 관측 계획 및 기록
+    app.use("/api/plans", plansRouter);
+    app.use("/api/records", recordsRouter);
 
     // 현재 로그인 사용자
     app.get("/api/me", requireAuth, (req, res) => {
