@@ -112,8 +112,17 @@ async function main() {
         });
 
         window.addEventListener("keydown", (e) => {
-            if (e.repeat) return;
-            if (e.target.tagName === "SELECT") return;
+            if (e.repeat || e.defaultPrevented) return;
+
+            if (
+                e.target instanceof HTMLElement &&
+                (
+                    e.target.closest("input, textarea, select, button, #observationPanel") ||
+                    e.target.isContentEditable
+                )
+            ) {
+                return;
+            }
 
             if (e.code === "Digit1") {
                 setMode("sky");
@@ -151,41 +160,42 @@ async function main() {
 
         function animate(now) {
             const deltaTime = Math.max(
-                0,
-                Math.min(
-                    (now - previousTime) / 1000,
-                    0.05
-                )
-            );
+            0,
+            Math.min(
+                (now - previousTime) / 1000,
+                0.05
+            )
+        );
 
-            previousTime = now;
+        previousTime = now;
 
-            if (mode === "sky") {
-                camera.update();
+        if (mode === "sky") {
+            camera.update();
 
-                renderer.render(camera);
-                labels.update(camera);
+            renderer.render(camera);
+            labels.update(camera);
 
-                status.textContent =
-                    `Earth & Moon | ` +
-                    `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
-                    `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
-                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
-                    `[1] Sky View`;
+            status.textContent =
+                `Sky View | ` +
+                `Stars: ${stars.length.toLocaleString()} | ` +
+                `[C] Constellations: ${renderer.showConstellations ? "ON" : "OFF"} | ` +
+                `[L] Labels: ${labels.visible ? "ON" : "OFF"} | ` +
+                `[2] Earth & Moon`;
 
-            } else {
-                solarSystem.update(deltaTime);
-                solarSystem.render(orbitCamera);
+        } else {
+            solarSystem.update(deltaTime);
+            solarSystem.render(orbitCamera);
 
-                status.textContent =
-                    `Earth & Moon | ` +
-                    `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
-                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
-                    `[1] Sky View`;
-            }
-
-            requestAnimationFrame(animate);
+            status.textContent =
+                `Earth & Moon | ` +
+                `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
+                `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
+                `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
+                `[1] Sky View`;
         }
+
+        requestAnimationFrame(animate);
+    }
 
         setMode("sky");
 

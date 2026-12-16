@@ -1,0 +1,374 @@
+#observationToggle {
+    position: fixed;
+    top: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 20;
+
+    padding: 12px 22px;
+    border: 1px solid rgba(130, 160, 200, 0.3);
+    border-radius: 6px;
+
+    background: rgba(12, 18, 28, 0.85);
+    color: #c3d5ee;
+    backdrop-filter: blur(12px);
+
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+#observationToggle:hover {
+    background: #26354a;
+    color: #ffffff;
+}
+
+#observationPanel {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+
+    width: min(390px, 100vw);
+    padding: 26px;
+    z-index: 30;
+
+    overflow-y: auto;
+    background: rgba(9, 15, 25, 0.96);
+    border-left: 1px solid rgba(130, 160, 200, 0.2);
+    backdrop-filter: blur(20px);
+    box-shadow: -12px 0 40px rgba(0, 0, 0, 0.3);
+
+    color: #d5dfed;
+    font-size: 13px;
+    color-scheme: dark;
+}
+
+#observationPanel[hidden],
+#observationPanel [hidden] {
+    display: none !important;
+}
+
+.observation-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+}
+
+.observation-eyebrow {
+    font-size: 10px;
+    letter-spacing: 3px;
+    color: #7896bf;
+}
+
+.observation-header h2 {
+    margin-top: 8px;
+    font-size: 24px;
+    font-weight: 400;
+}
+
+#observationPanel button {
+    cursor: pointer;
+    color: #c3d5ee;
+    background: #172231;
+    border: 1px solid #344359;
+    border-radius: 5px;
+    padding: 9px 12px;
+}
+
+#observationPanel button:hover {
+    background: #26354a;
+    color: white;
+}
+
+#observationPanel button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+#observationClose {
+    font-size: 20px;
+}
+
+.observation-description {
+    color: #94a3b8;
+    line-height: 1.8;
+    margin-bottom: 20px;
+}
+
+.auth-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.auth-tabs button {
+    flex: 1;
+}
+
+#observationPanel .auth-tabs button.active {
+    background: #344b68;
+    border-color: #7896bf;
+    color: white;
+}
+
+#observationPanel form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+#observationPanel label {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    color: #a8bad3;
+}
+
+#observationPanel input,
+#observationPanel select,
+#observationPanel textarea {
+    width: 100%;
+    padding: 12px;
+
+    background: #111925;
+    color: #e2e8f0;
+
+    border: 1px solid #344359;
+    border-radius: 5px;
+    font: inherit;
+}
+
+#observationPanel input:focus,
+#observationPanel select:focus,
+#observationPanel textarea:focus {
+    outline: 1px solid #7896bf;
+}
+
+#observationPanel .primary-button {
+    padding: 12px;
+    background: #344b68;
+    border-color: #526e92;
+    color: #ffffff;
+}
+
+#observationMessage {
+    padding: 12px;
+    margin-bottom: 18px;
+    border-radius: 5px;
+    background: #192a3b;
+    color: #b8d4f5;
+    overflow-wrap: anywhere;
+}
+
+#observationMessage.error {
+    background: #38202a;
+    color: #f4a7b4;
+}
+
+.user-card {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    padding: 16px;
+    margin-bottom: 24px;
+
+    background: #111925;
+    border: 1px solid #344359;
+    border-radius: 8px;
+}
+
+.user-card div {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.user-card strong {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+.user-card p {
+    margin-top: 6px;
+    color: #8395b0;
+    font-size: 11px;
+}
+
+#observationContent h3 {
+    font-size: 16px;
+    font-weight: 500;
+    margin-bottom: 12px;
+}
+
+#observationPanel {
+    box-sizing: border-box;
+}
+
+#observationPanel * {
+    box-sizing: border-box;
+}
+
+.dashboard-block {
+    padding: 22px 0;
+    border-top: 1px solid rgba(130, 160, 200, 0.18);
+}
+
+.dashboard-block h3 {
+    margin-bottom: 16px;
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+}
+
+.section-heading span {
+    color: #8395b0;
+    font-size: 11px;
+}
+
+.observation-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 14px;
+}
+
+.observation-card {
+    padding: 16px;
+    border: 1px solid #29384d;
+    border-radius: 8px;
+    background: #111925;
+    overflow-wrap: anywhere;
+}
+
+.observation-card strong {
+    color: #e2e8f0;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.observation-card p {
+    margin-top: 8px;
+    color: #94a3b8;
+    line-height: 1.7;
+    font-size: 12px;
+}
+
+.card-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.status-badge {
+    padding: 5px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    white-space: nowrap;
+}
+
+.status-badge.planned {
+    background: #203752;
+    color: #a4c8f5;
+}
+
+.status-badge.completed {
+    background: #183b32;
+    color: #a0dec2;
+}
+
+.status-badge.cancelled {
+    background: #382831;
+    color: #e5a6b5;
+}
+
+.card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 14px;
+}
+
+#observationPanel .card-actions button {
+    padding: 7px 9px;
+    font-size: 11px;
+}
+
+#observationPanel .danger-button {
+    color: #e5a6b5;
+}
+
+#observationPanel .danger-button:hover {
+    background: #382831;
+}
+
+#observationPanel .card-memo {
+    white-space: pre-wrap;
+    color: #b8c6d9;
+}
+
+#observationPanel .visibility-stars {
+    color: #e6c47c;
+    font-size: 17px;
+    letter-spacing: 3px;
+}
+
+.observation-card > button {
+    margin-top: 12px;
+}
+
+.empty-state {
+    padding: 20px 10px;
+    text-align: center;
+    color: #8395b0;
+    font-size: 12px;
+}
+
+#observationPanel textarea {
+    resize: vertical;
+    min-height: 70px;
+}
+
+#observationPanel::-webkit-scrollbar {
+    width: 5px;
+}
+
+#observationPanel::-webkit-scrollbar-thumb {
+    background: #344359;
+    border-radius: 5px;
+}
+
+#constellationControls {
+    transition: right 0.25s ease;
+}
+
+body.observation-open #constellationControls {
+    right: 414px;
+}
+
+@media (max-width: 700px) {
+    body.observation-open #constellationControls {
+        visibility: hidden;
+    }
+}
+
+#observationPanel .explore-button {
+    color: #a4c8f5;
+    background: #1b2e45;
+    border-color: #405b7d;
+}
+
+#observationPanel .explore-button:hover {
+    background: #344b68;
+    color: #ffffff;
+}
+
+.observation-card > button + button {
+    margin-left: 6px;
+}

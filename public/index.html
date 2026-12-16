@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarLog</title>
     <link rel="stylesheet" href="./css/style.css">
+    <link rel="stylesheet" href="./css/observations.css">
 </head>
 <body>
     <canvas id="glCanvas"></canvas>
@@ -16,7 +17,99 @@
 
     <div id="status">Initializing...</div>
 
+    <button id="observationToggle" type="button"
+        aria-expanded="false"
+        aria-controls="observationPanel">
+        MY OBSERVATIONS
+    </button>
+
+    <aside id="observationPanel" hidden>
+        <div class="observation-header">
+            <div>
+                <span class="observation-eyebrow">STARLOG</span>
+                <h2>나의 관측</h2>
+            </div>
+            <button id="observationClose" type="button"
+                aria-label="패널 닫기">×</button>
+        </div>
+
+        <div id="observationMessage" role="status" hidden></div>
+
+        <section id="authSection">
+            <p class="observation-description">
+                밤하늘을 탐색하고 나만의 관측 기록을 남겨보세요.
+            </p>
+
+            <div class="auth-tabs">
+                <button id="loginTab" class="active" type="button">
+                    로그인
+                </button>
+                <button id="registerTab" type="button">
+                    회원가입
+                </button>
+            </div>
+
+            <form id="loginForm">
+                <label>이메일
+                    <input name="email" type="email"
+                        autocomplete="email" required>
+                </label>
+
+                <label>비밀번호
+                    <input name="password" type="password"
+                        autocomplete="current-password" required>
+                </label>
+
+                <button class="primary-button" type="submit">
+                    로그인
+                </button>
+            </form>
+
+            <form id="registerForm" hidden>
+                <label>닉네임
+                    <input name="nickname" type="text"
+                        minlength="2" maxlength="30" required>
+                </label>
+
+                <label>이메일
+                    <input name="email" type="email"
+                        autocomplete="email" required>
+                </label>
+
+                <label>비밀번호
+                    <input name="password" type="password"
+                        autocomplete="new-password"
+                        minlength="8" required>
+                </label>
+
+                <button class="primary-button" type="submit">
+                    회원가입
+                </button>
+            </form>
+        </section>
+
+        <section id="dashboardSection" hidden>
+            <div class="user-card">
+                <div>
+                    <strong id="userNickname"></strong>
+                    <p id="userEmail"></p>
+                </div>
+                <button id="logoutButton" type="button">
+                    로그아웃
+                </button>
+            </div>
+
+            <div id="observationContent">
+                <h3>나의 관측 계획</h3>
+                <p class="observation-description">
+                    관측 계획을 등록하고 기록을 관리하세요.
+                </p>
+            </div>
+        </section>
+    </aside>
+
     <script src="./js/matrix.js"></script>
     <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/observations.js"></script>
 </body>
 </html>

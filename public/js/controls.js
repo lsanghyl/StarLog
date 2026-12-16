@@ -37,6 +37,18 @@ export class ConstellationControls {
             this.focus(this.select.value);
             this.select.blur();
         });
+
+        // 관측 관리 패널에서 별자리 탐색 요청
+        window.addEventListener(
+            "starlog:focus-constellation",
+            event => {
+                const id = event.detail?.id;
+
+                if (!id) return;
+
+                this.focus(id);
+            }
+        );
     }
 
     focus(id) {
@@ -53,12 +65,24 @@ export class ConstellationControls {
 
         if (!target) return;
 
+        this.select.value = id;
+
         this.labels.visible = true;
 
         this.camera.focusOn(
             target.position,
             45,
             1200
+        );
+
+        // 선택한 별자리 정보를 관측 관리 패널로 전달
+        window.dispatchEvent(
+            new CustomEvent(
+                "starlog:constellation-selected",
+                {
+                    detail: { id }
+                }
+            )
         );
     }
 }
