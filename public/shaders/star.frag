@@ -2,6 +2,7 @@ precision mediump float;
 
 varying vec3 vColor;
 varying float vBrightness;
+varying float vGlowStrength;
 
 void main() {
     vec2 center = gl_PointCoord - vec2(0.5);
@@ -11,18 +12,37 @@ void main() {
         discard;
     }
 
-    float core = exp(-d * d * 24.0);
-    float glow = exp(-d * d * 7.0);
+    float r2 = d * d;
 
-    float edge = 1.0 - smoothstep(0.3, 0.5, d);
+    // 밝고 선명한 중심부
+    float core = exp(-r2 * 100.0);
 
-    float alpha =
-        (core * 0.85 + glow * 0.35)
-        * vBrightness
-        * edge;
+    // 중심부 주변의 빛
+    float innerGlow = exp(-r2 * 28.0);
+
+    // 넓고 부드러운 광륜
+    float outerGlow = exp(-r2 * 8.0);
+
+    // Point Sprite 경계에서 부드럽게 감소
+    float edge = 1.0 - smoothstep(0.28, 0.5, d);
+
+    // 중심부는 흰색에 가깝게 표현
+    vec3 coreColor = mix(
+        vColor,
+        vec3(1.0),
+        0.65
+    );
+
+    // 각 광도 성분의 합성
+    vec3 light =
+        coreColor * core * 0.95 +
+        vColor * innerGlow * 0.55 +
+        vColor * outerGlow * vGlowStrength * 0.35;
+
+    light *= vBrightness * edge;
 
     gl_FragColor = vec4(
-        vColor,
-        clamp(alpha, 0.0, 1.0)
+        light,
+        1.0
     );
 }
