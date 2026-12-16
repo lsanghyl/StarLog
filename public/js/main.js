@@ -4,6 +4,7 @@ import { ConstellationLabels } from "./labels.js";
 import { ConstellationControls } from "./controls.js";
 import { OrbitCamera } from "./orbitCamera.js";
 import { SolarSystem } from "./solarSystem.js";
+import { StarPicking } from "./picking.js";
 
 const canvas = document.getElementById("glCanvas");
 const status = document.getElementById("status");
@@ -53,6 +54,12 @@ async function main() {
 
         await solarSystem.init();
 
+        const picking = new StarPicking(
+            canvas,
+            camera,
+            stars
+        );
+
         let mode = "sky";
         let previousTime = performance.now();
 
@@ -83,6 +90,7 @@ async function main() {
 
             camera.enabled = isSky;
             orbitCamera.enabled = !isSky;
+            picking.setEnabled(isSky);
 
             camera.dragging = false;
             orbitCamera.dragging = false;
@@ -174,6 +182,7 @@ async function main() {
 
             renderer.render(camera);
             labels.update(camera);
+            picking.update();
 
             status.textContent =
                 `Sky View | ` +
