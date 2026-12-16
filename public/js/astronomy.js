@@ -50,3 +50,55 @@ export function colorIndexToRGB(ci) {
 
     return stops[stops.length - 1][1];
 }
+
+// 날짜를 Julian Date로 변환
+export function getJulianDate(date) {
+    return date.getTime() / 86400000 + 2440587.5;
+}
+
+// Greenwich Mean Sidereal Time
+export function getGMST(date) {
+    const jd = getJulianDate(date);
+    const d = jd - 2451545.0;
+    const t = d / 36525.0;
+
+    const gmst =
+        280.46061837 +
+        360.98564736629 * d +
+        0.000387933 * t * t -
+        t * t * t / 38710000;
+
+    return ((gmst % 360) + 360) % 360;
+}
+
+// Local Sidereal Time
+export function getLST(date, longitude) {
+    const lst = getGMST(date) + longitude;
+
+    return ((lst % 360) + 360) % 360;
+}
+
+// 적도 좌표계 → 관측자 기준 지평 좌표계
+export function getObserverMatrix(
+    latitude,
+    longitude,
+    date
+) {
+    const phi = degToRad(latitude);
+    const theta = degToRad(
+        getLST(date, longitude)
+    );
+
+    const sp = Math.sin(phi);
+    const cp = Math.cos(phi);
+    const st = Math.sin(theta);
+    const ct = Math.cos(theta);
+
+    // X: East, Y: Up, -Z: North
+    return new Float32Array([
+        -st, cp * ct, sp * ct, 0,
+        0, sp, -cp, 0,
+        -ct, -cp * st, -sp * st, 0,
+        0, 0, 0, 1
+    ]);
+}

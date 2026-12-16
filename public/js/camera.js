@@ -11,6 +11,13 @@ export class Camera {
 
         this.transition = null;
 
+        this.observerMatrix = new Float32Array([
+            1, 0, 0, 0,
+            0, 1, 0, 0,
+            0, 0, 1, 0,
+            0, 0, 0, 1
+        ]);
+
         canvas.addEventListener("pointerdown", (e) => {
             if (!this.enabled || e.button !== 0) return;
 
@@ -64,8 +71,24 @@ export class Camera {
         }, { passive: false });
     }
 
-    focusOn(position, targetFov = 45, duration = 1200) {
+    setObserverMatrix(matrix) {
+        this.observerMatrix = matrix;
+    }
+
+    transformPosition(position) {
         const [x, y, z] = position;
+        const m = this.observerMatrix;
+
+        return [
+            m[0] * x + m[4] * y + m[8] * z,
+            m[1] * x + m[5] * y + m[9] * z,
+            m[2] * x + m[6] * y + m[10] * z
+        ];
+    }
+
+    focusOn(position, targetFov = 45, duration = 1200) {
+        const [x, y, z] =
+            this.transformPosition(position);
         const length = Math.hypot(x, y, z);
 
         if (length === 0) return;
@@ -136,7 +159,7 @@ export class Camera {
         }
     }
 
-    getViewMatrix() {
+    getCameraRotationMatrix() {
         const cy = Math.cos(this.yaw);
         const sy = Math.sin(this.yaw);
         const cp = Math.cos(this.pitch);
@@ -148,6 +171,13 @@ export class Camera {
             -sy, -cy * sp, cy * cp, 0,
             0, 0, 0, 1
         ]);
+    }
+
+    getViewMatrix() {
+        return multiply(
+            this.getCameraRotationMatrix(),
+            this.observerMatrix
+        );
     }
 
     getProjectionMatrix(aspect) {
