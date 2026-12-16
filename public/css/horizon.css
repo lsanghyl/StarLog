@@ -1,0 +1,39 @@
+#horizonLabels {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 5;
+}
+
+#horizonLabels[hidden],
+.horizon-label[hidden] {
+    display: none;
+}
+
+.horizon-label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+    user-select: none;
+    font-size: 11px;
+    text-shadow: 0 0 5px #000;
+}
+
+.horizon-label.direction {
+    transform: translate(-50%, 8px);
+    color: #91c7a5;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: 2px;
+}
+
+.horizon-label.azimuth {
+    transform: translate(-50%, 8px);
+    color: #7398b5;
+}
+
+.horizon-label.altitude {
+    transform: translate(6px, -50%);
+    color: #7398b5;
+}

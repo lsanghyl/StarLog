@@ -1,59 +1,17 @@
-import { equatorialToCartesian } from "./astronomy.js";
+import {
+    equatorialToCartesian,
+    cartesianToHorizontal
+} from "./astronomy.js";
 
-function multiplyMatrixVector(matrix, vector) {
-    const [x, y, z, w] = vector;
-
-    return [
-        matrix[0] * x + matrix[4] * y +
-        matrix[8] * z + matrix[12] * w,
-
-        matrix[1] * x + matrix[5] * y +
-        matrix[9] * z + matrix[13] * w,
-
-        matrix[2] * x + matrix[6] * y +
-        matrix[10] * z + matrix[14] * w,
-
-        matrix[3] * x + matrix[7] * y +
-        matrix[11] * z + matrix[15] * w
-    ];
-}
-
-// World Space → View → Clip → NDC → Screen
-function projectToScreen(position, view, projection, rect) {
-    const viewPosition = multiplyMatrixVector(
-        view, [...position, 1]
-    );
-
-    const clip = multiplyMatrixVector(
-        projection, viewPosition
-    );
-
-    // 카메라 뒤쪽 객체 제외
-    if (clip[3] <= 0) return null;
-
-    const x = clip[0] / clip[3];
-    const y = clip[1] / clip[3];
-    const z = clip[2] / clip[3];
-
-    // 화면 밖 객체 제외
-    if (
-        Math.abs(x) > 1 ||
-        Math.abs(y) > 1 ||
-        Math.abs(z) > 1
-    ) {
-        return null;
-    }
-
-    return {
-        x: rect.left + (x + 1) * rect.width / 2,
-        y: rect.top + (1 - y) * rect.height / 2
-    };
-}
+import {
+    projectToScreen
+} from "./projection.js";
 
 export class StarPicking {
-    constructor(canvas, camera, stars) {
+    constructor(canvas, camera, stars, horizon = null) {
         this.canvas = canvas;
         this.camera = camera;
+        this.horizon = horizon;
         this.enabled = true;
 
         this.selected = null;
@@ -205,6 +163,17 @@ export class StarPicking {
         });
     }
 
+    isBelowHorizon(position) {
+        if (!this.horizon?.showGround) {
+            return false;
+        }
+
+        const horizontal =
+            this.camera.transformPosition(position);
+
+        return horizontal[1] < 0;
+    }
+
     pick(mouseX, mouseY) {
         const rect = this.canvas.getBoundingClientRect();
 
@@ -220,6 +189,10 @@ export class StarPicking {
         let minDistance = this.pickRadius;
 
         for (const star of this.stars) {
+            if (this.isBelowHorizon(star.position)) {
+                continue;
+            }
+
             const screen = projectToScreen(
                 star.position,
                 view,
@@ -259,6 +232,8 @@ export class StarPicking {
             ["HIP", star.hip ?? "—"],
             ["적경 (RA)", `${star.ra.toFixed(4)}°`],
             ["적위 (Dec)", `${star.dec.toFixed(4)}°`],
+            ["고도 (Alt)", "—"],
+            ["방위각 (Az)", "—"],
             ["겉보기 등급", star.mag.toFixed(2)],
             ["색지수 (B-V)", star.ci?.toFixed(3) ?? "—"],
             ["별자리", star.con || "—"]
@@ -275,6 +250,14 @@ export class StarPicking {
 
             const val = document.createElement("strong");
             val.textContent = value;
+
+            if (label === "고도 (Alt)") {
+                this.altitudeElement = val;
+            }
+
+            if (label === "방위각 (Az)") {
+                this.azimuthElement = val;
+            }
 
             row.append(key, val);
             this.detailsElement.appendChild(row);
@@ -306,6 +289,29 @@ export class StarPicking {
 
     update() {
         if (!this.enabled || !this.selected) {
+            this.marker.hidden = true;
+            return;
+        }
+
+        const horizontalPosition =
+            this.camera.transformPosition(
+                this.selected.position
+            );
+
+        const horizontal = cartesianToHorizontal(
+            horizontalPosition
+        );
+
+        if (horizontal) {
+            this.altitudeElement.textContent =
+                `${horizontal.altitude.toFixed(2)}°`;
+
+            this.azimuthElement.textContent =
+                `${horizontal.azimuth.toFixed(2)}°`;
+        }
+
+        // 지면 아래에서는 선택 마커 숨김
+        if (this.isBelowHorizon(this.selected.position)) {
             this.marker.hidden = true;
             return;
         }

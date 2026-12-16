@@ -6,6 +6,8 @@ import { OrbitCamera } from "./orbitCamera.js";
 import { SolarSystem } from "./solarSystem.js";
 import { StarPicking } from "./picking.js";
 import { Observer } from "./observer.js";
+import { Horizon } from "./horizon.js";
+import { HorizonLabels } from "./horizonLabels.js";
 
 const canvas = document.getElementById("glCanvas");
 const status = document.getElementById("status");
@@ -40,6 +42,14 @@ async function main() {
             constellations
         );
 
+        const horizon = new Horizon(renderer);
+        horizon.init();
+
+        const horizonLabels = new HorizonLabels(
+            canvas,
+            horizon
+        );
+
         const labels = new ConstellationLabels(
             canvas,
             stars,
@@ -59,7 +69,8 @@ async function main() {
         const picking = new StarPicking(
             canvas,
             camera,
-            stars
+            stars,
+            horizon
         );
 
         let mode = "sky";
@@ -94,6 +105,7 @@ async function main() {
             orbitCamera.enabled = !isSky;
             picking.setEnabled(isSky);
             observer.setEnabled(isSky);
+            horizonLabels.setEnabled(isSky);
 
             camera.dragging = false;
             orbitCamera.dragging = false;
@@ -152,6 +164,21 @@ async function main() {
                 if (e.code === "KeyL") {
                     labels.visible = !labels.visible;
                 }
+
+                if (e.code === "KeyG") {
+                    horizon.showGround =
+                        !horizon.showGround;
+                }
+
+                if (e.code === "KeyH") {
+                    horizon.showHorizon =
+                        !horizon.showHorizon;
+                }
+
+                if (e.code === "KeyB") {
+                    horizon.showGrid =
+                        !horizon.showGrid;
+                }
             }
 
             if (mode === "earth") {
@@ -184,16 +211,20 @@ async function main() {
                 observer.update(deltaTime);
                 camera.update();
 
-                renderer.render(camera);
-                labels.update(camera);
+                renderer.render(camera, horizon);
+                labels.update(camera, horizon);
+                horizonLabels.update(camera);
                 picking.update();
-                
-            status.textContent =
-                `Sky View | ` +
-                `Stars: ${stars.length.toLocaleString()} | ` +
-                `[C] Constellations: ${renderer.showConstellations ? "ON" : "OFF"} | ` +
-                `[L] Labels: ${labels.visible ? "ON" : "OFF"} | ` +
-                `[2] Earth & Moon`;
+
+                status.textContent =
+                    `Sky View | ` +
+                    `Stars: ${stars.length.toLocaleString()} | ` +
+                    `[C] Constellations: ${renderer.showConstellations ? "ON" : "OFF"} | ` +
+                    `[L] Labels: ${labels.visible ? "ON" : "OFF"} | ` +
+                    `[G] Ground: ${horizon.showGround ? "ON" : "OFF"} | ` +
+                    `[H] Horizon: ${horizon.showHorizon ? "ON" : "OFF"} | ` +
+                    `[B] Grid: ${horizon.showGrid ? "ON" : "OFF"} | ` +
+                    `[2] Earth & Moon`;
 
         } else {
             solarSystem.update(deltaTime);

@@ -288,7 +288,7 @@ async initConstellations(stars, constellations) {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     }
 
-        render(camera) {
+    render(camera, horizon = null) {
         const gl = this.gl;
 
         gl.depthMask(true);
@@ -300,6 +300,10 @@ async initConstellations(stars, constellations) {
         );
 
         if (!this.program) return;
+
+        if (horizon) {
+            horizon.render(camera);
+        }
 
         this.renderConstellations(camera);
 

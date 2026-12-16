@@ -102,3 +102,41 @@ export function getObserverMatrix(
         0, 0, 0, 1
     ]);
 }
+
+// 고도·방위각 → 지평 좌표계의 3차원 좌표
+export function horizontalToCartesian(
+    altitude,
+    azimuth,
+    radius = 100
+) {
+    const h = degToRad(altitude);
+    const a = degToRad(azimuth);
+
+    return [
+        radius * Math.cos(h) * Math.sin(a),
+        radius * Math.sin(h),
+        -radius * Math.cos(h) * Math.cos(a)
+    ];
+}
+
+// 지평 좌표계의 3차원 좌표 → 고도·방위각
+export function cartesianToHorizontal(position) {
+    const [x, y, z] = position;
+    const radius = Math.hypot(x, y, z);
+
+    if (radius === 0) return null;
+
+    const altitude = Math.asin(
+        Math.max(-1, Math.min(1, y / radius))
+    ) * 180 / Math.PI;
+
+    const angle =
+        Math.atan2(x, -z) * 180 / Math.PI;
+
+    const azimuth = ((angle % 360) + 360) % 360;
+
+    return {
+        altitude,
+        azimuth
+    };
+}

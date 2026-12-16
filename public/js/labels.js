@@ -89,7 +89,7 @@ export class ConstellationLabels {
         }
     }
 
-    update(camera) {
+    update(camera, horizon = null) {
         const rect = this.canvas.getBoundingClientRect();
 
         const aspect =
@@ -103,6 +103,18 @@ export class ConstellationLabels {
             if (!this.visible) {
                 label.element.style.display = "none";
                 continue;
+            }
+
+            // 지평선 아래의 별자리 이름 숨김
+            if (horizon?.showGround) {
+                const position = camera.transformPosition(
+                    label.position
+                );
+
+                if (position[1] < 0) {
+                    label.element.style.display = "none";
+                    continue;
+                }
             }
 
             const viewPosition = multiplyMatrixVector(
