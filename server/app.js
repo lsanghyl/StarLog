@@ -1,6 +1,12 @@
 import express from "express";
 import { fileURLToPath } from "node:url";
 
+import authRouter from "./routes/auth.js";
+import {
+    requireAuth,
+    requireAdmin
+} from "./middleware/auth.js";
+
 export function createApp(db) {
     const app = express();
 
@@ -10,6 +16,7 @@ export function createApp(db) {
 
     app.locals.db = db;
 
+    // 서버 상태 확인
     app.get("/api/health", (req, res) => {
         const result = db.prepare(
             "SELECT 1 AS connected"
@@ -24,18 +31,43 @@ export function createApp(db) {
         });
     });
 
-    const publicPath = fileURLToPath(
-        new URL("../public/", import.meta.url)
+    // 회원가입 및 로그인
+    app.use("/api/auth", authRouter);
+
+    // 현재 로그인 사용자
+    app.get("/api/me", requireAuth, (req, res) => {
+        res.json({
+            user: req.user
+        });
+    });
+
+    // 관리자 권한 확인
+    app.get(
+        "/api/admin/check",
+        requireAuth,
+        requireAdmin,
+        (req, res) => {
+            res.json({
+                message: "Administrator access granted."
+            });
+        }
     );
 
-    app.use(express.static(publicPath));
-
+    // API 404 처리
     app.use("/api", (req, res) => {
         res.status(404).json({
             error: "API endpoint not found."
         });
     });
 
+    // 기존 WebGL 프론트엔드
+    const publicPath = fileURLToPath(
+        new URL("../public/", import.meta.url)
+    );
+
+    app.use(express.static(publicPath));
+
+    // 오류 처리
     app.use((err, req, res, next) => {
         console.error(err);
 
