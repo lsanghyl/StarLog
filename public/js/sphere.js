@@ -1,6 +1,8 @@
 export function createSphere(latitudeBands = 64, longitudeBands = 64) {
     const positions = [];
     const normals = [];
+    const tangents = [];
+    const bitangents = [];
     const texCoords = [];
     const indices = [];
 
@@ -22,6 +24,20 @@ export function createSphere(latitudeBands = 64, longitudeBands = 64) {
 
             positions.push(x, y, z);
             normals.push(x, y, z);
+
+            // Tangent: U 증가 방향
+            tangents.push(
+                sinPhi,
+                0,
+                -cosPhi
+            );
+
+            // Bitangent: V 증가 방향
+            bitangents.push(
+                -cosTheta * cosPhi,
+                sinTheta,
+                -cosTheta * sinPhi
+            );
 
             const u = 1 - lon / longitudeBands;
             const v = 1 - lat / latitudeBands;
@@ -55,6 +71,8 @@ export function createSphere(latitudeBands = 64, longitudeBands = 64) {
     return {
         positions: new Float32Array(positions),
         normals: new Float32Array(normals),
+        tangents: new Float32Array(tangents),
+        bitangents: new Float32Array(bitangents),
         texCoords: new Float32Array(texCoords),
         indices: new Uint16Array(indices)
     };

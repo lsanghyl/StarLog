@@ -193,6 +193,11 @@ async function main() {
                     solarSystem.showGuides =
                         !solarSystem.showGuides;
                 }
+
+                if (e.code === "KeyN") {
+                    solarSystem.useNormalMap =
+                        !solarSystem.useNormalMap;
+                }                
             }
         });
 
@@ -230,12 +235,12 @@ async function main() {
             solarSystem.update(deltaTime);
             solarSystem.render(orbitCamera);
 
-            status.textContent =
-                `Earth & Moon | ` +
-                `Distance: ${orbitCamera.distance.toFixed(1)} | ` +
-                `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
-                `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
-                `[1] Sky View`;
+                status.textContent =
+                    `Earth & Moon | ` +
+                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
+                    `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
+                    `[N] Normal Mapping: ${solarSystem.useNormalMap ? "ON" : "OFF"} | ` +
+                    `[1] Sky View`;
         }
 
         requestAnimationFrame(animate);

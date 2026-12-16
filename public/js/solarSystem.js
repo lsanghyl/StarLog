@@ -47,6 +47,8 @@ export class SolarSystem {
 
         this.paused = false;
         this.showGuides = true;
+        this.useNormalMap = true;
+        this.normalStrength = 3.0;       
     }
 
     createBuffer(data, target) {
@@ -160,6 +162,16 @@ export class SolarSystem {
             gl.ARRAY_BUFFER
         );
 
+        this.tangentBuffer = this.createBuffer(
+            sphere.tangents,
+            gl.ARRAY_BUFFER
+        );
+
+        this.bitangentBuffer = this.createBuffer(
+            sphere.bitangents,
+            gl.ARRAY_BUFFER
+        );
+
         this.texCoordBuffer = this.createBuffer(
             sphere.texCoords,
             gl.ARRAY_BUFFER
@@ -179,6 +191,14 @@ export class SolarSystem {
 
             normal: gl.getAttribLocation(
                 this.program, "aNormal"
+            ),
+
+            tangent: gl.getAttribLocation(
+                this.program, "aTangent"
+            ),
+
+            bitangent: gl.getAttribLocation(
+                this.program, "aBitangent"
             ),
 
             texCoord: gl.getAttribLocation(
@@ -203,6 +223,18 @@ export class SolarSystem {
 
             texture: gl.getUniformLocation(
                 this.program, "uTexture"
+            ),
+
+            normalMap: gl.getUniformLocation(
+                this.program, "uNormalMap"
+            ),
+
+            useNormalMap: gl.getUniformLocation(
+                this.program, "uUseNormalMap"
+            ),
+
+            normalStrength: gl.getUniformLocation(
+                this.program, "uNormalStrength"
             ),
 
             lightDirection: gl.getUniformLocation(
@@ -232,10 +264,12 @@ export class SolarSystem {
 
         [
             this.earthTexture,
-            this.moonTexture
+            this.moonTexture,
+            this.earthNormalMap
         ] = await Promise.all([
             this.loadTexture("./textures/earth_texture.png"),
-            this.loadTexture("./textures/moon_texture.png")
+            this.loadTexture("./textures/moon_texture.png"),
+            this.loadTexture("./textures/earth_normal.png")
         ]);
 
         this.initGuides();
@@ -406,7 +440,7 @@ export class SolarSystem {
         );
     }
 
-    drawPlanet(model, texture, specular) {
+    drawPlanet(model, texture, specular, useNormalMap = false) {
         const gl = this.gl;
         const loc = this.locations;
 
@@ -424,9 +458,29 @@ export class SolarSystem {
 
         gl.uniform1f(loc.specular, specular);
 
+        // 기본 컬러 텍스처
         gl.activeTexture(gl.TEXTURE0);
         gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniform1i(loc.texture, 0);
+
+        // Normal Map 텍스처
+        gl.activeTexture(gl.TEXTURE1);
+        gl.bindTexture(
+            gl.TEXTURE_2D,
+            this.earthNormalMap
+        );
+
+        gl.uniform1i(loc.normalMap, 1);
+
+        gl.uniform1i(
+            loc.useNormalMap,
+            useNormalMap ? 1 : 0
+        );
+
+        gl.uniform1f(
+            loc.normalStrength,
+            this.normalStrength
+        );
 
         gl.drawElements(
             gl.TRIANGLES,
@@ -434,6 +488,8 @@ export class SolarSystem {
             gl.UNSIGNED_SHORT,
             0
         );
+
+        gl.activeTexture(gl.TEXTURE0);
     }
 
     render(camera) {
@@ -490,6 +546,18 @@ export class SolarSystem {
         this.bindAttribute(
             this.normalBuffer,
             loc.normal,
+            3
+        );
+
+        this.bindAttribute(
+            this.tangentBuffer,
+            loc.tangent,
+            3
+        );
+
+        this.bindAttribute(
+            this.bitangentBuffer,
+            loc.bitangent,
             3
         );
 
@@ -551,7 +619,8 @@ export class SolarSystem {
         this.drawPlanet(
             earthModel,
             this.earthTexture,
-            0.18
+            0.18,
+            this.useNormalMap
         );
 
         // Moon: Orbital Rotation -> Translation
@@ -578,11 +647,14 @@ export class SolarSystem {
         this.drawPlanet(
             moonModel,
             this.moonTexture,
-            0.03
+            0.03,
+            false
         );
 
         gl.disableVertexAttribArray(loc.position);
         gl.disableVertexAttribArray(loc.normal);
+        gl.disableVertexAttribArray(loc.tangent);
+        gl.disableVertexAttribArray(loc.bitangent);
         gl.disableVertexAttribArray(loc.texCoord);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
