@@ -207,6 +207,19 @@ async function main() {
                 if (e.code === "KeyE") {
                     solarSystem.showNightLights =
                         !solarSystem.showNightLights;
+                }          
+                
+                if (e.code === "KeyX") {
+                    solarSystem.showEclipse =
+                        !solarSystem.showEclipse;
+                }
+
+                if (e.code === "KeyJ") {
+                    solarSystem.demonstrateSolarEclipse();
+                }
+
+                if (e.code === "KeyK") {
+                    solarSystem.demonstrateLunarEclipse();
                 }                
             }
         });
@@ -252,6 +265,9 @@ async function main() {
                     `[N] Normal Mapping: ${solarSystem.useNormalMap ? "ON" : "OFF"} | ` +
                     `[A] Atmosphere: ${solarSystem.showAtmosphere ? "ON" : "OFF"} | ` +
                     `[E] Night Lights: ${solarSystem.showNightLights ? "ON" : "OFF"} | ` +
+                    `[X] Eclipse: ${solarSystem.showEclipse ? "ON" : "OFF"} | ` +
+                    `[J] Solar Eclipse | ` +
+                    `[K] Lunar Eclipse | ` +
                     `[1] Sky View`;
         }
 

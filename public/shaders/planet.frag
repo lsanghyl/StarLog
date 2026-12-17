@@ -18,11 +18,56 @@ uniform sampler2D uNightTexture;
 uniform bool uUseNightLights;
 uniform float uNightStrength;
 
+uniform bool uUseEclipse;
+uniform bool uIsMoon;
+uniform vec3 uOccluderPosition;
+uniform float uOccluderRadius;
+
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vTangent;
 varying vec3 vBitangent;
 varying vec2 vTexCoord;
+
+float calculateShadow(vec3 position, vec3 lightDirection) {
+    if (!uUseEclipse) {
+        return 1.0;
+    }
+
+    vec3 toOccluder =
+        uOccluderPosition - position;
+
+    float distanceAlongLight =
+        dot(toOccluder, lightDirection);
+
+    // 가리는 객체가 광원 반대편에 있는 경우
+    if (distanceAlongLight <= 0.0) {
+        return 1.0;
+    }
+
+    vec3 perpendicular =
+        toOccluder -
+        distanceAlongLight * lightDirection;
+
+    float distanceToRay =
+        length(perpendicular);
+
+    // 태양의 각크기를 근사한 반영 영역
+    float penumbra =
+        distanceAlongLight * 0.035;
+
+    float innerRadius =
+        max(uOccluderRadius - penumbra, 0.0);
+
+    float outerRadius =
+        uOccluderRadius + penumbra;
+
+    return smoothstep(
+        innerRadius,
+        outerRadius,
+        distanceToRay
+    );
+}
 
 void main() {
     vec3 textureColor =
@@ -82,7 +127,25 @@ void main() {
 
     vec3 specular = vec3(uSpecular * spec);
 
-    vec3 color = ambient + diffuse + specular;
+    float shadow =
+        calculateShadow(vPosition, L);
+
+    vec3 color =
+        ambient * mix(0.25, 1.0, shadow) +
+        shadow * (diffuse + specular);
+
+    // 개기월식의 붉은색 조명 근사
+    if (uUseEclipse && uIsMoon) {
+        float eclipseFactor = 1.0 - shadow;
+
+        vec3 redLight =
+            textureColor *
+            vec3(0.65, 0.10, 0.035) *
+            eclipseFactor *
+            0.65;
+
+        color += redLight;
+    }
 
     // Emissive night lights
     if (uUseNightLights) {

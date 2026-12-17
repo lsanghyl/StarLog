@@ -54,6 +54,9 @@ export class SolarSystem {
 
         this.showNightLights = true;
         this.nightStrength = 1.5;          
+ 
+        this.showEclipse = true;
+        this.lightDirection = normalize([1, 0, 1]);        
     }
 
     createBuffer(data, target) {
@@ -254,6 +257,22 @@ export class SolarSystem {
                 this.program, "uNightStrength"
             ),
 
+            useEclipse: gl.getUniformLocation(
+                this.program, "uUseEclipse"
+            ),
+
+            isMoon: gl.getUniformLocation(
+                this.program, "uIsMoon"
+            ),
+
+            occluderPosition: gl.getUniformLocation(
+                this.program, "uOccluderPosition"
+            ),
+
+            occluderRadius: gl.getUniformLocation(
+                this.program, "uOccluderRadius"
+            ),
+
             lightDirection: gl.getUniformLocation(
                 this.program, "uLightDirection"
             ),
@@ -400,7 +419,7 @@ export class SolarSystem {
         );
 
         // Direction toward the light source
-        const light = normalize([1, 0.5, 1]);
+        const light = this.lightDirection;
 
         this.lightBuffer = this.createBuffer(
             new Float32Array([
@@ -498,6 +517,26 @@ export class SolarSystem {
         gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
     }
 
+    demonstrateSolarEclipse() {
+        this.moonAngle = Math.atan2(
+            -this.lightDirection[2],
+            this.lightDirection[0]
+        );
+
+        this.showEclipse = true;
+        this.paused = true;
+    }
+
+    demonstrateLunarEclipse() {
+        this.moonAngle = Math.atan2(
+            -this.lightDirection[2],
+            this.lightDirection[0]
+        ) + Math.PI;
+
+        this.showEclipse = true;
+        this.paused = true;
+    }
+
     update(deltaTime) {
         if (this.paused) return;
 
@@ -526,7 +565,10 @@ export class SolarSystem {
         texture,
         specular,
         useNormalMap = false,
-        useNightLights = false
+        useNightLights = false,
+        isMoon = false,
+        occluderPosition = [0, 0, 0],
+        occluderRadius = 0
     ) {
         const gl = this.gl;
         const loc = this.locations;
@@ -587,6 +629,27 @@ export class SolarSystem {
         gl.uniform1f(
             loc.nightStrength,
             this.nightStrength
+        );
+
+        // Eclipse shadow parameters
+        gl.uniform1i(
+            loc.useEclipse,
+            this.showEclipse ? 1 : 0
+        );
+
+        gl.uniform1i(
+            loc.isMoon,
+            isMoon ? 1 : 0
+        );
+
+        gl.uniform3fv(
+            loc.occluderPosition,
+            occluderPosition
+        );
+
+        gl.uniform1f(
+            loc.occluderRadius,
+            occluderRadius
         );
 
         gl.drawElements(
@@ -655,9 +718,9 @@ export class SolarSystem {
             camera.getPosition()
         );
 
-        gl.uniform3f(
+        gl.uniform3fv(
             loc.lightDirection,
-            1.0, 0.5, 1.0
+            this.lightDirection
         );
 
         this.bindAttribute(
@@ -801,9 +864,9 @@ export class SolarSystem {
             camera.getPosition()
         );
 
-        gl.uniform3f(
+        gl.uniform3fv(
             loc.lightDirection,
-            1.0, 0.5, 1.0
+            this.lightDirection
         );
 
         gl.uniform1f(loc.ambient, 0.12);
@@ -822,14 +885,6 @@ export class SolarSystem {
         const earthModel = multiply(
             multiply(earthTilt, earthRotation),
             scaling(this.earthRadius)
-        );
-
-        this.drawPlanet(
-            earthModel,
-            this.earthTexture,
-            0.18,
-            this.useNormalMap,
-            this.showNightLights
         );
 
         // Moon: Orbital Rotation -> Translation
@@ -853,12 +908,41 @@ export class SolarSystem {
             scaling(this.moonRadius)
         );
 
+        // World-space object positions
+        const earthPosition = [
+            earthModel[12],
+            earthModel[13],
+            earthModel[14]
+        ];
+
+        const moonPosition = [
+            moonModel[12],
+            moonModel[13],
+            moonModel[14]
+        ];
+
+        // Earth: Moon casts a shadow
+        this.drawPlanet(
+            earthModel,
+            this.earthTexture,
+            0.18,
+            this.useNormalMap,
+            this.showNightLights,
+            false,
+            moonPosition,
+            this.moonRadius
+        );
+
+        // Moon: Earth casts a shadow
         this.drawPlanet(
             moonModel,
             this.moonTexture,
             0.03,
             false,
-            false
+            false,
+            true,
+            earthPosition,
+            this.earthRadius
         );
 
         gl.disableVertexAttribArray(loc.position);
