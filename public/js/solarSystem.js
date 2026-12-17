@@ -48,7 +48,9 @@ export class SolarSystem {
         this.paused = false;
         this.showGuides = true;
         this.useNormalMap = true;
-        this.normalStrength = 3.0;       
+        this.normalStrength = 3.0;   
+        this.showAtmosphere = true;
+        this.atmosphereScale = 1.025;            
     }
 
     createBuffer(data, target) {
@@ -272,10 +274,72 @@ export class SolarSystem {
             this.loadTexture("./textures/earth_normal.png")
         ]);
 
+        await this.initAtmosphere();
+
         this.initGuides();
         console.log("Earth-Moon system initialized.");
     }
-    
+
+    async initAtmosphere() {
+        const gl = this.gl;
+
+        const responses = await Promise.all([
+            fetch("./shaders/atmosphere.vert"),
+            fetch("./shaders/atmosphere.frag")
+        ]);
+
+        if (responses.some(response => !response.ok)) {
+            throw new Error("Failed to load atmosphere shaders.");
+        }
+
+        const [vertexSource, fragmentSource] =
+            await Promise.all(
+                responses.map(response => response.text())
+            );
+
+        this.atmosphereProgram =
+            this.renderer.createProgram(
+                vertexSource,
+                fragmentSource
+            );
+
+        const program = this.atmosphereProgram;
+
+        this.atmosphereLocations = {
+            position: gl.getAttribLocation(
+                program, "aPosition"
+            ),
+
+            normal: gl.getAttribLocation(
+                program, "aNormal"
+            ),
+
+            model: gl.getUniformLocation(
+                program, "uModel"
+            ),
+
+            view: gl.getUniformLocation(
+                program, "uView"
+            ),
+
+            projection: gl.getUniformLocation(
+                program, "uProjection"
+            ),
+
+            normalMatrix: gl.getUniformLocation(
+                program, "uNormalMatrix"
+            ),
+
+            cameraPosition: gl.getUniformLocation(
+                program, "uCameraPosition"
+            ),
+
+            lightDirection: gl.getUniformLocation(
+                program, "uLightDirection"
+            )
+        };
+    }
+
     initGuides() {
         const gl = this.gl;
 
@@ -492,6 +556,103 @@ export class SolarSystem {
         gl.activeTexture(gl.TEXTURE0);
     }
 
+    renderAtmosphere(camera, earthModel) {
+        if (!this.showAtmosphere) return;
+
+        const gl = this.gl;
+        const loc = this.atmosphereLocations;
+
+        gl.useProgram(this.atmosphereProgram);
+
+        gl.enable(gl.DEPTH_TEST);
+        gl.enable(gl.BLEND);
+
+        gl.blendFunc(
+            gl.SRC_ALPHA,
+            gl.ONE
+        );
+
+        gl.depthMask(false);
+
+        const model = multiply(
+            earthModel,
+            scaling(this.atmosphereScale)
+        );
+
+        const aspect =
+            this.renderer.canvas.width /
+            this.renderer.canvas.height;
+
+        gl.uniformMatrix4fv(
+            loc.model,
+            false,
+            model
+        );
+
+        gl.uniformMatrix4fv(
+            loc.view,
+            false,
+            camera.getViewMatrix()
+        );
+
+        gl.uniformMatrix4fv(
+            loc.projection,
+            false,
+            camera.getProjectionMatrix(aspect)
+        );
+
+        gl.uniformMatrix3fv(
+            loc.normalMatrix,
+            false,
+            normalMatrix(model)
+        );
+
+        gl.uniform3fv(
+            loc.cameraPosition,
+            camera.getPosition()
+        );
+
+        gl.uniform3f(
+            loc.lightDirection,
+            1.0, 0.5, 1.0
+        );
+
+        this.bindAttribute(
+            this.positionBuffer,
+            loc.position,
+            3
+        );
+
+        this.bindAttribute(
+            this.normalBuffer,
+            loc.normal,
+            3
+        );
+
+        gl.bindBuffer(
+            gl.ELEMENT_ARRAY_BUFFER,
+            this.indexBuffer
+        );
+
+        gl.drawElements(
+            gl.TRIANGLES,
+            this.indexCount,
+            gl.UNSIGNED_SHORT,
+            0
+        );
+
+        gl.disableVertexAttribArray(loc.position);
+        gl.disableVertexAttribArray(loc.normal);
+
+        gl.bindBuffer(
+            gl.ELEMENT_ARRAY_BUFFER,
+            null
+        );
+
+        gl.depthMask(true);
+        gl.disable(gl.BLEND);
+    }
+
     render(camera) {
         const gl = this.gl;
         const loc = this.locations;
@@ -529,11 +690,15 @@ export class SolarSystem {
         gl.enable(gl.DEPTH_TEST);
         gl.disable(gl.BLEND);
         gl.depthMask(true);
+
         this.renderGuides(camera);
 
-        gl.clear(gl.DEPTH_BUFFER_BIT);
+        // Restore opaque planet rendering state
+        gl.disable(gl.BLEND);
+        gl.enable(gl.DEPTH_TEST);
+        gl.depthMask(true);
 
-        gl.useProgram(this.program);
+        gl.clear(gl.DEPTH_BUFFER_BIT);
 
         gl.useProgram(this.program);
 
@@ -658,6 +823,9 @@ export class SolarSystem {
         gl.disableVertexAttribArray(loc.texCoord);
 
         gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, null);
+
+        // Render Earth's atmosphere
+        this.renderAtmosphere(camera, earthModel);
 
         // Restore star rendering state
         gl.enable(gl.BLEND);

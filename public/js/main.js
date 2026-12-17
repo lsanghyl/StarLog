@@ -198,6 +198,11 @@ async function main() {
                     solarSystem.useNormalMap =
                         !solarSystem.useNormalMap;
                 }                
+
+                if (e.code === "KeyA") {
+                    solarSystem.showAtmosphere =
+                        !solarSystem.showAtmosphere;
+                }                
             }
         });
 
@@ -240,6 +245,7 @@ async function main() {
                     `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
                     `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
                     `[N] Normal Mapping: ${solarSystem.useNormalMap ? "ON" : "OFF"} | ` +
+                    `[A] Atmosphere: ${solarSystem.showAtmosphere ? "ON" : "OFF"} | ` +
                     `[1] Sky View`;
         }
 
