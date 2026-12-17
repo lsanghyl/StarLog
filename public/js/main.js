@@ -8,6 +8,7 @@ import { StarPicking } from "./picking.js";
 import { Observer } from "./observer.js";
 import { Horizon } from "./horizon.js";
 import { HorizonLabels } from "./horizonLabels.js";
+import { KeyboardPanel } from "./keyboard.js";
 
 const canvas = document.getElementById("glCanvas");
 const status = document.getElementById("status");
@@ -75,6 +76,10 @@ async function main() {
 
         let mode = "sky";
         let previousTime = performance.now();
+
+        const keyboardPanel = new KeyboardPanel();
+
+        status.hidden = true;
 
         const modePanel = document.createElement("div");
         modePanel.id = "modePanel";
@@ -226,14 +231,14 @@ async function main() {
 
         function animate(now) {
             const deltaTime = Math.max(
-            0,
-            Math.min(
-                (now - previousTime) / 1000,
-                0.05
-            )
-        );
+                0,
+                Math.min(
+                    (now - previousTime) / 1000,
+                    0.05
+                )
+            );
 
-        previousTime = now;
+            previousTime = now;
 
             if (mode === "sky") {
                 observer.update(deltaTime);
@@ -244,41 +249,50 @@ async function main() {
                 horizonLabels.update(camera);
                 picking.update();
 
-                status.textContent =
-                    `Sky View | ` +
-                    `Stars: ${stars.length.toLocaleString()} | ` +
-                    `[C] Constellations: ${renderer.showConstellations ? "ON" : "OFF"} | ` +
-                    `[L] Labels: ${labels.visible ? "ON" : "OFF"} | ` +
-                    `[G] Ground: ${horizon.showGround ? "ON" : "OFF"} | ` +
-                    `[H] Horizon: ${horizon.showHorizon ? "ON" : "OFF"} | ` +
-                    `[B] Grid: ${horizon.showGrid ? "ON" : "OFF"} | ` +
-                    `[2] Earth & Moon`;
+                keyboardPanel.update(
+                    mode,
+                    `Sky View · ${stars.length.toLocaleString()} Stars`,
+                    [
+                        ["C", "Constellations", renderer.showConstellations],
+                        ["L", "Labels", labels.visible],
+                        ["G", "Ground", horizon.showGround],
+                        ["H", "Horizon", horizon.showHorizon],
+                        ["B", "Grid", horizon.showGrid],
+                        ["2", "Earth & Moon"]
+                    ]
+                );
 
-        } else {
-            solarSystem.update(deltaTime);
-            solarSystem.render(orbitCamera);
+            } else {
+                solarSystem.update(deltaTime);
+                solarSystem.render(orbitCamera);
 
-                status.textContent =
-                    `Earth & Moon | ` +
-                    `[Space] ${solarSystem.paused ? "Resume" : "Pause"} | ` +
-                    `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
-                    `[N] Normal Mapping: ${solarSystem.useNormalMap ? "ON" : "OFF"} | ` +
-                    `[A] Atmosphere: ${solarSystem.showAtmosphere ? "ON" : "OFF"} | ` +
-                    `[E] Night Lights: ${solarSystem.showNightLights ? "ON" : "OFF"} | ` +
-                    `[X] Eclipse: ${solarSystem.showEclipse ? "ON" : "OFF"} | ` +
-                    `[J] Solar Eclipse | ` +
-                    `[K] Lunar Eclipse | ` +
-                    `[1] Sky View`;
+                keyboardPanel.update(
+                    mode,
+                    "Earth & Moon",
+                    [
+                        ["Space", solarSystem.paused ? "Resume" : "Pause"],
+                        ["O", "Guides", solarSystem.showGuides],
+                        ["N", "Normal Mapping", solarSystem.useNormalMap],
+                        ["A", "Atmosphere", solarSystem.showAtmosphere],
+                        ["E", "Night Lights", solarSystem.showNightLights],
+                        ["X", "Eclipse", solarSystem.showEclipse],
+                        ["J", "Solar Eclipse"],
+                        ["K", "Lunar Eclipse"],
+                        ["1", "Sky View"]
+                    ]
+                );
+            }
+
+            requestAnimationFrame(animate);
         }
 
-        requestAnimationFrame(animate);
-    }
 
         setMode("sky");
 
         requestAnimationFrame(animate);
 
     } catch (error) {
+        status.hidden = false;
         status.textContent = error.message;
         console.error(error);
     }

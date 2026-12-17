@@ -1,0 +1,114 @@
+#keyboardPanel {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    z-index: 10;
+
+    width: 250px;
+    max-width: calc(100vw - 48px);
+
+    background: rgba(12, 18, 28, 0.85);
+    border: 1px solid rgba(130, 160, 200, 0.2);
+    border-radius: 8px;
+
+    backdrop-filter: blur(12px);
+    user-select: none;
+}
+
+#keyboardPanel[hidden],
+#keyboardContent[hidden] {
+    display: none;
+}
+
+#keyboardToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 14px 16px;
+
+    background: transparent;
+    border: none;
+    color: #a8bad2;
+
+    font-size: 10px;
+    letter-spacing: 2px;
+    cursor: pointer;
+}
+
+#keyboardToggle:hover {
+    color: #ffffff;
+}
+
+#keyboardToggleIcon {
+    font-size: 16px;
+}
+
+#keyboardContent {
+    padding: 0 16px 14px;
+    max-height: 35vh;
+    overflow-y: auto;
+}
+
+#keyboardMode {
+    padding-bottom: 10px;
+    margin-bottom: 8px;
+
+    border-bottom: 1px solid rgba(130, 160, 200, 0.15);
+
+    font-size: 12px;
+    color: #7189ad;
+}
+
+.keyboard-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    min-height: 28px;
+    font-size: 11px;
+}
+
+.keyboard-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 40px;
+    padding: 4px 6px;
+
+    background: #1a2535;
+    border: 1px solid #344359;
+    border-radius: 4px;
+
+    color: #d5dfed;
+    font-family: inherit;
+    font-size: 10px;
+}
+
+.keyboard-name {
+    flex: 1;
+    color: #a8bad2;
+}
+
+.keyboard-state {
+    font-size: 10px;
+    font-weight: 600;
+}
+
+.keyboard-state.on {
+    color: #65d6b4;
+}
+
+.keyboard-state.off {
+    color: #64748b;
+}
+
+@media (max-width: 900px) {
+    #keyboardPanel {
+        left: 16px;
+        bottom: 100px;
+        width: 220px;
+    }
+}

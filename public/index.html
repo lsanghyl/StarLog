@@ -9,6 +9,7 @@
     <link rel="stylesheet" href="./css/picking.css">
     <link rel="stylesheet" href="./css/observer.css">
     <link rel="stylesheet" href="./css/horizon.css">
+    <link rel="stylesheet" href="./css/keyboard.css">
 </head>
 <body>
     <canvas id="glCanvas"></canvas>
@@ -19,6 +20,20 @@
     </header>
 
     <div id="status">Initializing...</div>
+
+    <aside id="keyboardPanel" hidden>
+        <button id="keyboardToggle" type="button"
+            aria-expanded="true"
+            aria-controls="keyboardContent">
+            <span>CONTROLS</span>
+            <span id="keyboardToggleIcon">−</span>
+        </button>
+
+        <div id="keyboardContent">
+            <div id="keyboardMode"></div>
+            <div id="keyboardList"></div>
+        </div>
+    </aside>
 
     <button id="observationToggle" type="button"
         aria-expanded="false"
