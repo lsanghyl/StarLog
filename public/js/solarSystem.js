@@ -50,7 +50,10 @@ export class SolarSystem {
         this.useNormalMap = true;
         this.normalStrength = 3.0;   
         this.showAtmosphere = true;
-        this.atmosphereScale = 1.025;            
+        this.atmosphereScale = 1.025;
+
+        this.showNightLights = true;
+        this.nightStrength = 1.5;          
     }
 
     createBuffer(data, target) {
@@ -239,6 +242,18 @@ export class SolarSystem {
                 this.program, "uNormalStrength"
             ),
 
+             nightTexture: gl.getUniformLocation(
+                this.program, "uNightTexture"
+            ),
+
+            useNightLights: gl.getUniformLocation(
+                this.program, "uUseNightLights"
+            ),
+
+            nightStrength: gl.getUniformLocation(
+                this.program, "uNightStrength"
+            ),
+
             lightDirection: gl.getUniformLocation(
                 this.program, "uLightDirection"
             ),
@@ -267,11 +282,13 @@ export class SolarSystem {
         [
             this.earthTexture,
             this.moonTexture,
-            this.earthNormalMap
+            this.earthNormalMap,
+            this.earthNightTexture
         ] = await Promise.all([
             this.loadTexture("./textures/earth_texture.png"),
             this.loadTexture("./textures/moon_texture.png"),
-            this.loadTexture("./textures/earth_normal.png")
+            this.loadTexture("./textures/earth_normal.png"),
+            this.loadTexture("./textures/earth_night.jpg")
         ]);
 
         await this.initAtmosphere();
@@ -504,7 +521,13 @@ export class SolarSystem {
         );
     }
 
-    drawPlanet(model, texture, specular, useNormalMap = false) {
+    drawPlanet(
+        model,
+        texture,
+        specular,
+        useNormalMap = false,
+        useNightLights = false
+    ) {
         const gl = this.gl;
         const loc = this.locations;
 
@@ -544,6 +567,26 @@ export class SolarSystem {
         gl.uniform1f(
             loc.normalStrength,
             this.normalStrength
+        );
+
+        // Night lights texture
+        gl.activeTexture(gl.TEXTURE2);
+
+        gl.bindTexture(
+            gl.TEXTURE_2D,
+            this.earthNightTexture
+        );
+
+        gl.uniform1i(loc.nightTexture, 2);
+
+        gl.uniform1i(
+            loc.useNightLights,
+            useNightLights ? 1 : 0
+        );
+
+        gl.uniform1f(
+            loc.nightStrength,
+            this.nightStrength
         );
 
         gl.drawElements(
@@ -785,7 +828,8 @@ export class SolarSystem {
             earthModel,
             this.earthTexture,
             0.18,
-            this.useNormalMap
+            this.useNormalMap,
+            this.showNightLights
         );
 
         // Moon: Orbital Rotation -> Translation
@@ -813,6 +857,7 @@ export class SolarSystem {
             moonModel,
             this.moonTexture,
             0.03,
+            false,
             false
         );
 

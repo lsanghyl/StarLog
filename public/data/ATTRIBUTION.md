@@ -15,3 +15,14 @@
 - Converted CSV data into JSON format.
 
 The derived stars.json dataset is distributed under CC BY-SA 4.0.
+
+## Earth Night Lights Texture
+
+- Dataset: Black Marble 2016
+- Provider: NASA Earth Observatory
+- Source: https://science.nasa.gov/earth/earth-observatory/earth-at-night/maps/
+- Original file: BlackMarble_2016_01deg.jpg
+- Original resolution: 3600 x 1800
+- Modified resolution: 2048 x 1024
+- Usage: Emissive texture mapping for Earth night lights
+- Local file: public/textures/earth_night.jpg

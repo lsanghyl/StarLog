@@ -203,6 +203,11 @@ async function main() {
                     solarSystem.showAtmosphere =
                         !solarSystem.showAtmosphere;
                 }                
+
+                if (e.code === "KeyE") {
+                    solarSystem.showNightLights =
+                        !solarSystem.showNightLights;
+                }                
             }
         });
 
@@ -246,6 +251,7 @@ async function main() {
                     `[O] Guides: ${solarSystem.showGuides ? "ON" : "OFF"} | ` +
                     `[N] Normal Mapping: ${solarSystem.useNormalMap ? "ON" : "OFF"} | ` +
                     `[A] Atmosphere: ${solarSystem.showAtmosphere ? "ON" : "OFF"} | ` +
+                    `[E] Night Lights: ${solarSystem.showNightLights ? "ON" : "OFF"} | ` +
                     `[1] Sky View`;
         }
 

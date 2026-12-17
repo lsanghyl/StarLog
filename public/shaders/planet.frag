@@ -14,6 +14,10 @@ uniform float uDiffuse;
 uniform float uSpecular;
 uniform float uShininess;
 
+uniform sampler2D uNightTexture;
+uniform bool uUseNightLights;
+uniform float uNightStrength;
+
 varying vec3 vPosition;
 varying vec3 vNormal;
 varying vec3 vTangent;
@@ -79,6 +83,24 @@ void main() {
     vec3 specular = vec3(uSpecular * spec);
 
     vec3 color = ambient + diffuse + specular;
+
+    // Emissive night lights
+    if (uUseNightLights) {
+        vec3 geometricNormal = normalize(vNormal);
+
+        float sunAngle = dot(geometricNormal, L);
+
+        float nightFactor =
+            1.0 - smoothstep(-0.2, 0.1, sunAngle);
+
+        vec3 nightColor =
+            texture2D(uNightTexture, vTexCoord).rgb;
+
+        vec3 emissive =
+            nightColor * nightFactor * uNightStrength;
+
+        color += emissive;
+    }
 
     gl_FragColor = vec4(color, 1.0);
 }
