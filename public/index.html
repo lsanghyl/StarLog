@@ -4,12 +4,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>StarLog</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+    <meta name="theme-color" content="#0d131e">
+    <meta name="description"
+        content="Explore the Night Sky. 실제 천체 데이터를 기반으로 밤하늘을 탐색하고 나만의 관측 기록을 남기는 천체 관측 시뮬레이터.">    
     <link rel="stylesheet" href="./css/style.css">
     <link rel="stylesheet" href="./css/observations.css">
     <link rel="stylesheet" href="./css/picking.css">
     <link rel="stylesheet" href="./css/observer.css">
     <link rel="stylesheet" href="./css/horizon.css">
     <link rel="stylesheet" href="./css/keyboard.css">
+    <link rel="stylesheet" href="./css/planetInfo.css">    
+    <link rel="stylesheet" href="./css/about.css">    
 </head>
 <body>
     <canvas id="glCanvas"></canvas>
@@ -17,6 +23,13 @@
     <header class="header">
         <h1>StarLog</h1>
         <p>Explore the Night Sky</p>
+
+        <button id="aboutToggle" type="button"
+            aria-haspopup="dialog"
+            aria-controls="aboutDialog">
+            <span class="about-info-icon">i</span>
+            ABOUT / HELP
+        </button>
     </header>
 
     <div id="status">Initializing...</div>
@@ -129,5 +142,9 @@
     <script src="./js/matrix.js"></script>
     <script type="module" src="./js/main.js"></script>
     <script type="module" src="./js/observations.js"></script>
+    <script src="./js/matrix.js"></script>
+    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="./js/observations.js"></script>
+    <script type="module" src="./js/about.js"></script>    
 </body>
 </html>

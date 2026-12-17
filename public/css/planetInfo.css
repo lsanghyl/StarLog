@@ -1,0 +1,193 @@
+#planetInfoPanel {
+    position: fixed;
+    top: 24px;
+    right: 24px;
+    z-index: 10;
+
+    width: 280px;
+    max-width: calc(100vw - 48px);
+
+    background: rgba(12, 18, 28, 0.85);
+    border: 1px solid rgba(130, 160, 200, 0.2);
+    border-radius: 8px;
+
+    backdrop-filter: blur(12px);
+
+    color: #a8bad2;
+    font-size: 12px;
+
+    box-sizing: border-box;
+
+    transition: right 0.25s ease;
+}
+
+#planetInfoPanel *,
+#planetInfoPanel *::before,
+#planetInfoPanel *::after {
+    box-sizing: border-box;
+}
+
+#planetInfoPanel[hidden],
+#planetInfoContent[hidden] {
+    display: none;
+}
+
+#planetInfoToggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    padding: 16px;
+
+    background: transparent;
+    border: none;
+
+    color: #c3d5ee;
+    font-size: 11px;
+    letter-spacing: 2px;
+
+    cursor: pointer;
+}
+
+#planetInfoToggle:hover {
+    color: #ffffff;
+}
+
+#planetInfoIcon {
+    font-size: 16px;
+}
+
+#planetInfoContent {
+    padding: 0 16px 16px;
+    max-height: calc(100vh - 130px);
+    overflow-y: auto;
+}
+
+.planet-info-subtitle {
+    margin-bottom: 16px;
+
+    color: #8395b0;
+    font-size: 11px;
+}
+
+.planet-info-section {
+    padding: 14px 0;
+
+    border-top: 1px solid rgba(130, 160, 200, 0.15);
+}
+
+.planet-info-section h3 {
+    margin: 0 0 12px;
+
+    color: #7896bf;
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 2px;
+}
+
+.planet-info-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    min-height: 27px;
+
+    font-size: 11px;
+}
+
+.planet-info-row strong {
+    color: #d5dfed;
+    font-weight: 500;
+    text-align: right;
+}
+
+#planetRunningState.planet-running {
+    color: #65d6b4;
+}
+
+#planetRunningState.planet-paused {
+    color: #e6c47c;
+}
+
+#planetEclipseState {
+    font-size: 10px;
+}
+
+#planetEclipseState.planet-eclipse-normal {
+    color: #65d6b4;
+}
+
+#planetEclipseState.planet-eclipse-solar {
+    color: #e6c47c;
+}
+
+#planetEclipseState.planet-eclipse-lunar {
+    color: #e59b8d;
+}
+
+#planetEclipseState.planet-eclipse-disabled {
+    color: #64748b;
+}
+
+#planetPhenomenon {
+    margin-top: 12px;
+    padding: 12px;
+
+    background: rgba(100, 140, 190, 0.08);
+    border: 1px solid rgba(130, 160, 200, 0.15);
+    border-radius: 6px;
+}
+
+#planetPhenomenon h4 {
+    margin: 0 0 8px;
+
+    color: #c3d5ee;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+#planetPhenomenon p {
+    margin: 0;
+
+    color: #94a3b8;
+    font-size: 11px;
+    line-height: 1.8;
+}
+
+#planetPhenomenon[data-type="solar"] {
+    background: rgba(230, 196, 124, 0.06);
+    border-color: rgba(230, 196, 124, 0.25);
+}
+
+#planetPhenomenon[data-type="lunar"] {
+    background: rgba(229, 155, 141, 0.06);
+    border-color: rgba(229, 155, 141, 0.25);
+}
+
+.planet-info-note {
+    margin: 0;
+    padding-top: 12px;
+
+    border-top: 1px solid rgba(130, 160, 200, 0.15);
+
+    color: #7189ad;
+    font-size: 10px;
+    line-height: 1.8;
+}
+
+body.observation-open #planetInfoPanel {
+    right: 414px;
+}
+
+@media (max-width: 900px) {
+    #planetInfoPanel {
+        right: 16px;
+        width: 240px;
+    }
+
+    body.observation-open #planetInfoPanel {
+        visibility: hidden;
+    }
+}

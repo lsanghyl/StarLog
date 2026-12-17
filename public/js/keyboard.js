@@ -1,5 +1,7 @@
 export class KeyboardPanel {
-    constructor() {
+    constructor(onAction) {
+        this.onAction = onAction;
+
         this.panel =
             document.getElementById("keyboardPanel");
 
@@ -53,8 +55,11 @@ export class KeyboardPanel {
         this.list.replaceChildren();
 
         for (const [key, name, value] of rows) {
-            const row = document.createElement("div");
+            const row = document.createElement("button");
+            row.type = "button";
             row.className = "keyboard-row";
+
+            row.title = `${name} (${key})`;
 
             const keyElement = document.createElement("kbd");
             keyElement.className = "keyboard-key";
@@ -76,8 +81,24 @@ export class KeyboardPanel {
                 stateElement.textContent =
                     value ? "ON" : "OFF";
 
+                row.setAttribute(
+                    "aria-pressed",
+                    String(value)
+                );
+
                 row.appendChild(stateElement);
             }
+
+            row.addEventListener("click", () => {
+                const code =
+                    key === "Space" ? "Space" :
+                    /^[0-9]$/.test(key) ? `Digit${key}` :
+                    `Key${key.toUpperCase()}`;
+
+                this.onAction(code);
+
+                row.blur();
+            });
 
             this.list.appendChild(row);
         }

@@ -9,6 +9,7 @@ import { Observer } from "./observer.js";
 import { Horizon } from "./horizon.js";
 import { HorizonLabels } from "./horizonLabels.js";
 import { KeyboardPanel } from "./keyboard.js";
+import { PlanetInfo } from "./planetInfo.js";
 
 const canvas = document.getElementById("glCanvas");
 const status = document.getElementById("status");
@@ -67,6 +68,8 @@ async function main() {
 
         await solarSystem.init();
 
+        const planetInfo = new PlanetInfo(solarSystem);
+
         const picking = new StarPicking(
             canvas,
             camera,
@@ -77,7 +80,8 @@ async function main() {
         let mode = "sky";
         let previousTime = performance.now();
 
-        const keyboardPanel = new KeyboardPanel();
+        const keyboardPanel =
+            new KeyboardPanel(handleAction);
 
         status.hidden = true;
 
@@ -111,6 +115,7 @@ async function main() {
             picking.setEnabled(isSky);
             observer.setEnabled(isSky);
             horizonLabels.setEnabled(isSky);
+            planetInfo.setEnabled(!isSky);
 
             camera.dragging = false;
             orbitCamera.dragging = false;
@@ -132,12 +137,99 @@ async function main() {
         }
 
         skyButton.addEventListener("click", () => {
-            setMode("sky");
+            handleAction("Digit1");
+            skyButton.blur();
         });
 
         earthButton.addEventListener("click", () => {
-            setMode("earth");
+            handleAction("Digit2");
+            earthButton.blur();
         });
+
+        function handleAction(code) {
+            if (code === "Digit1") {
+                setMode("sky");
+                return;
+            }
+
+            if (code === "Digit2") {
+                setMode("earth");
+                return;
+            }
+
+            if (mode === "sky") {
+                switch (code) {
+                    case "KeyC":
+                        renderer.showConstellations =
+                            !renderer.showConstellations;
+                        break;
+
+                    case "KeyL":
+                        labels.visible =
+                            !labels.visible;
+                        break;
+
+                    case "KeyG":
+                        horizon.showGround =
+                            !horizon.showGround;
+                        break;
+
+                    case "KeyH":
+                        horizon.showHorizon =
+                            !horizon.showHorizon;
+                        break;
+
+                    case "KeyB":
+                        horizon.showGrid =
+                            !horizon.showGrid;
+                        break;
+                }
+
+                return;
+            }
+
+            if (mode === "earth") {
+                switch (code) {
+                    case "Space":
+                        solarSystem.paused =
+                            !solarSystem.paused;
+                        break;
+
+                    case "KeyO":
+                        solarSystem.showGuides =
+                            !solarSystem.showGuides;
+                        break;
+
+                    case "KeyN":
+                        solarSystem.useNormalMap =
+                            !solarSystem.useNormalMap;
+                        break;
+
+                    case "KeyA":
+                        solarSystem.showAtmosphere =
+                            !solarSystem.showAtmosphere;
+                        break;
+
+                    case "KeyE":
+                        solarSystem.showNightLights =
+                            !solarSystem.showNightLights;
+                        break;
+
+                    case "KeyX":
+                        solarSystem.showEclipse =
+                            !solarSystem.showEclipse;
+                        break;
+
+                    case "KeyJ":
+                        solarSystem.demonstrateSolarEclipse();
+                        break;
+
+                    case "KeyK":
+                        solarSystem.demonstrateLunarEclipse();
+                        break;
+                }
+            }
+        }
 
         window.addEventListener("keydown", (e) => {
             if (e.repeat || e.defaultPrevented) return;
@@ -145,88 +237,31 @@ async function main() {
             if (
                 e.target instanceof HTMLElement &&
                 (
-                    e.target.closest("input, textarea, select, button, #observationPanel") ||
+                    e.target.closest(
+                        "input, textarea, select, button, #observationPanel"
+                    ) ||
                     e.target.isContentEditable
                 )
             ) {
                 return;
             }
 
-            if (e.code === "Digit1") {
-                setMode("sky");
+            if (
+                e.ctrlKey ||
+                e.altKey ||
+                e.metaKey
+            ) {
+                return;
             }
 
-            if (e.code === "Digit2") {
-                setMode("earth");
+            if (
+                mode === "earth" &&
+                e.code === "Space"
+            ) {
+                e.preventDefault();
             }
 
-            if (mode === "sky") {
-                if (e.code === "KeyC") {
-                    renderer.showConstellations =
-                        !renderer.showConstellations;
-                }
-
-                if (e.code === "KeyL") {
-                    labels.visible = !labels.visible;
-                }
-
-                if (e.code === "KeyG") {
-                    horizon.showGround =
-                        !horizon.showGround;
-                }
-
-                if (e.code === "KeyH") {
-                    horizon.showHorizon =
-                        !horizon.showHorizon;
-                }
-
-                if (e.code === "KeyB") {
-                    horizon.showGrid =
-                        !horizon.showGrid;
-                }
-            }
-
-            if (mode === "earth") {
-                if (e.code === "Space") {
-                    e.preventDefault();
-
-                    solarSystem.paused =
-                        !solarSystem.paused;
-                }
-
-                if (e.code === "KeyO") {
-                    solarSystem.showGuides =
-                        !solarSystem.showGuides;
-                }
-
-                if (e.code === "KeyN") {
-                    solarSystem.useNormalMap =
-                        !solarSystem.useNormalMap;
-                }                
-
-                if (e.code === "KeyA") {
-                    solarSystem.showAtmosphere =
-                        !solarSystem.showAtmosphere;
-                }                
-
-                if (e.code === "KeyE") {
-                    solarSystem.showNightLights =
-                        !solarSystem.showNightLights;
-                }          
-                
-                if (e.code === "KeyX") {
-                    solarSystem.showEclipse =
-                        !solarSystem.showEclipse;
-                }
-
-                if (e.code === "KeyJ") {
-                    solarSystem.demonstrateSolarEclipse();
-                }
-
-                if (e.code === "KeyK") {
-                    solarSystem.demonstrateLunarEclipse();
-                }                
-            }
+            handleAction(e.code);
         });
 
         function animate(now) {
@@ -265,6 +300,7 @@ async function main() {
             } else {
                 solarSystem.update(deltaTime);
                 solarSystem.render(orbitCamera);
+                planetInfo.update();
 
                 keyboardPanel.update(
                     mode,

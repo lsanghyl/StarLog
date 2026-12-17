@@ -1,8 +1,8 @@
 export class Camera {
     constructor(canvas) {
-        this.yaw = 0;
-        this.pitch = 0;
-        this.fov = 60;
+        this.yaw = Math.PI;
+        this.pitch = -35 * Math.PI / 180;
+        this.fov = 80;
         this.enabled = true;
 
         this.dragging = false;

@@ -112,3 +112,79 @@
         width: 220px;
     }
 }
+
+/* Interactive control buttons */
+
+.keyboard-row {
+    width: 100%;
+    padding: 4px 5px;
+
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 5px;
+
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    transition:
+        background 0.15s ease,
+        border-color 0.15s ease;
+}
+
+.keyboard-row:hover {
+    background: rgba(100, 140, 190, 0.12);
+    border-color: rgba(130, 160, 200, 0.18);
+}
+
+.keyboard-row:hover .keyboard-name {
+    color: #e4edff;
+}
+
+.keyboard-row:hover .keyboard-key {
+    background: #26354a;
+    border-color: #7896bf;
+}
+
+.keyboard-row:active {
+    background: rgba(100, 140, 190, 0.22);
+}
+
+.keyboard-row:focus-visible {
+    outline: 1px solid #7896bf;
+    outline-offset: 2px;
+}
+
+.keyboard-key {
+    flex-shrink: 0;
+}
+
+.keyboard-state {
+    flex-shrink: 0;
+}
+
+#keyboardContent {
+    max-height: 45vh;
+}
+
+#keyboardContent,
+#planetInfoContent {
+    scrollbar-width: thin;
+    scrollbar-color: #344359 transparent;
+}
+
+#keyboardContent::-webkit-scrollbar,
+#planetInfoContent::-webkit-scrollbar {
+    width: 5px;
+}
+
+#keyboardContent::-webkit-scrollbar-track,
+#planetInfoContent::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+#keyboardContent::-webkit-scrollbar-thumb,
+#planetInfoContent::-webkit-scrollbar-thumb {
+    background: #344359;
+    border-radius: 5px;
+}
